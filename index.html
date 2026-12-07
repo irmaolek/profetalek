@@ -53,8 +53,8 @@
   /* ---------- Topo: línguas de fogo ---------- */
   .topo {
     position: relative;
-    min-height: 470px;
-    padding: 64px 20px 30px;
+    min-height: 0;
+    padding: 34px 20px 28px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -193,6 +193,7 @@
     background: linear-gradient(180deg, var(--ouro), var(--fogo));
   }
   .cta svg { width: 16px; height: 16px; fill: none; stroke: #1a0d02; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .novo { margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-size: .7rem; letter-spacing: .08em; color: #1a0d02; background: var(--ouro); vertical-align: 1px; }
   .em-breve { opacity: .8; }
   .em-breve .cta { background: transparent; color: var(--ouro); border: 1px solid var(--linha); }
 
@@ -305,7 +306,8 @@
 
   @media (min-width: 701px) {
     .topo {
-      min-height: 500px;
+      min-height: 0;
+      padding-top: 40px;
       background-image: url("fundo-fogo-1600.webp");
       background-position: center 38%;
     }
@@ -330,8 +332,10 @@
 <main>
   <section class="ouvir" aria-labelledby="titulo-ouvir">
     <h2 id="titulo-ouvir">Ouça nas plataformas</h2>
-    <div class="lancamentos">
-      <a class="destaque cartao" href="https://offstep.link/160051192393" target="_blank" rel="noopener">
+    <!-- LANÇAMENTOS: a página põe sozinha o mais novo em primeiro (maior data-ordem).
+         Ao lançar: troque título/link do cartão do tipo, tire a classe em-breve e dê a ele data-ordem = (maior número atual + 1). -->
+    <div class="lancamentos" id="lancamentos">
+      <a class="destaque cartao" data-ordem="1" href="https://offstep.link/160051192393" target="_blank" rel="noopener">
         <p class="rotulo">Último lançamento · Adoração em línguas</p>
         <p class="obra">Adoração e Oração em Línguas Estranhas Vol. 1</p>
         <span class="cta">Ouvir agora <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
@@ -417,5 +421,24 @@
   <cite>1 Coríntios 14:2</cite>
   <p class="assinatura">Profeta Lek</p>
 </footer>
+<script>
+/* Mais novo primeiro: ordena os cartões por data-ordem (maior = mais recente); "em breve" fica por último. */
+(function () {
+  var box = document.getElementById("lancamentos");
+  if (!box) return;
+  var cards = Array.prototype.slice.call(box.children);
+  cards.sort(function (a, b) {
+    var oa = a.classList.contains("em-breve") ? -1 : +(a.getAttribute("data-ordem") || 0);
+    var ob = b.classList.contains("em-breve") ? -1 : +(b.getAttribute("data-ordem") || 0);
+    return ob - oa;
+  });
+  cards.forEach(function (c) { box.appendChild(c); });
+  var primeiro = cards[0];
+  if (primeiro && !primeiro.classList.contains("em-breve") && cards.length > 1) {
+    var r = primeiro.querySelector(".rotulo");
+    if (r) r.insertAdjacentHTML("beforeend", ' <span class="novo">Mais recente</span>');
+  }
+})();
+</script>
 </body>
 </html>
